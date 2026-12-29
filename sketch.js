@@ -10,49 +10,49 @@ let endScreenStartTime = 0;    // Tracks the total time spent on the End screen
 
 // 4-OPTION QUIZ DATA
 const quizData = {
-  "Q6": {
-    question: "Q6: Write your Question 6 here?",
+  "Q1": {
+    question: "Which company developed the Android operating system?",
     options: [
-      { label: "Option A text", target: "Wrong6" },
-      { label: "Option B text (Correct)", target: "Correct6" },
-      { label: "Option C text", target: "Wrong6" },
-      { label: "Option D text", target: "Wrong6" }
+      { label: "A. Microsoft", target: "Wrong6" },
+      { label: "B. Apple", target: "Wrong6" },
+      { label: "C. Google", target: "Correct6" },
+      { label: "D. IBM", target: "Wrong6" }
     ]
   },
-  "Q7": {
-    question: "Q7: Write your Question 7 here?",
+  "Q2": {
+    question: "Who wrote the book Wings of Fire?",
     options: [
-      { label: "Option A text", target: "Wrong7" },
-      { label: "Option B text (Correct)", target: "Correct7" },
-      { label: "Option C text", target: "Wrong7" },
-      { label: "Option D text", target: "Wrong7" }
+      { label: "A. Dr. A. P. J. Abdul Kalam", target: "Correct7" },
+      { label: "B. R. K. Narayan", target: "Wrong7" },
+      { label: "C. Rabindranath Tagore", target: "Wrong7" },
+      { label: "D. Ruskin Bond", target: "Wrong7" }
     ]
   },
-  "Q8": {
-    question: "Q8: Write your Question 8 here?",
+  "Q3": {
+    question: "Where were the ice sports of the Khelo India Winter Games 2026 conducted?",
     options: [
-      { label: "Option A text", target: "Wrong8" },
-      { label: "Option B text", target: "Wrong8" },
-      { label: "Option C text (Correct)", target: "Correct8" },
-      { label: "Option D text", target: "Wrong8" }
+      { label: "A. Shimla", target: "Wrong8" },
+      { label: "B. Leh", target: "Correct8" },
+      { label: "C. Manali", target: "Wrong8" },
+      { label: "D. Srinagar", target: "Wrong8" }
     ]
   },
-  "Q9": {
-    question: "Q9: Write your Question 9 here?",
+  "Q4": {
+    question: "What is the name of India's human spaceflight programme?",
     options: [
-      { label: "Option A text", target: "Wrong9" },
-      { label: "Option B text", target: "Wrong9" },
-      { label: "Option C text (Correct)", target: "Correct9" },
-      { label: "Option D text", target: "Wrong9" }
+      { label: "A. Chandrayaan", target: "Wrong9" },
+      { label: "B. Gaganyaan", target: "Correct9" },
+      { label: "C. Aditya-L1", target: "Wrong9" },
+      { label: "SpaDeX", target: "Wrong9" }
     ]
   },
-  "Q10": {
-    question: "Q10: Write your Question 10 here?",
+  "Q5": {
+    question: "Which Indian city hosted the first World Yogasana Championship in 2026?",
     options: [
-      { label: "Option A text", target: "Wrong10" },
-      { label: "Option B text", target: "Wrong10" },
-      { label: "Option C text (Correct)", target: "Correct10" },
-      { label: "Option D text", target: "Wrong10" }
+      { label: "A. Mumbai", target: "Wrong10" },
+      { label: "B. New Delhi", target: "Wrong10" },
+      { label: "C. Ahmedabad", target: "Correct10" },
+      { label: "D. Bengaluru", target: "Wrong10" }
     ]
   }
 };
