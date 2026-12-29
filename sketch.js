@@ -16,6 +16,7 @@ let answeredQuestions = new Set();
 const quizData = {
   Q1: {
     question: "Which company developed the Android operating system?",
+    imagePath: "assets/q1.png",
     options: [
       { label: "A. Microsoft", target: "Wrong1", correct: false },
       { label: "B. Apple", target: "Wrong1", correct: false },
@@ -25,6 +26,7 @@ const quizData = {
   },
   Q2: {
     question: "Who wrote the book Wings of Fire?",
+    imagePath: "assets/q2.png",
     options: [
       { label: "A. Dr. A. P. J. Abdul Kalam", target: "Correct2", correct: true },
       { label: "B. R. K. Narayan", target: "Wrong2", correct: false },
@@ -34,6 +36,7 @@ const quizData = {
   },
   Q3: {
     question: "Where were the ice sports of the Khelo India Winter Games 2026 conducted?",
+    imagePath: "assets/q3.png",
     options: [
       { label: "A. Shimla", target: "Wrong3", correct: false },
       { label: "B. Leh", target: "Correct3", correct: true },
@@ -43,6 +46,7 @@ const quizData = {
   },
   Q4: {
     question: "What is the name of India's human spaceflight programme?",
+    imagePath: "assets/q4.png",
     options: [
       { label: "A. Chandrayaan", target: "Wrong4", correct: false },
       { label: "B. Gaganyaan", target: "Correct4", correct: true },
@@ -52,6 +56,7 @@ const quizData = {
   },
   Q5: {
     question: "Which Indian city hosted the first World Yogasana Championship in 2026?",
+    imagePath: "assets/q5.png",
     options: [
       { label: "A. Mumbai", target: "Wrong5", correct: false },
       { label: "B. New Delhi", target: "Wrong5", correct: false },
@@ -61,6 +66,7 @@ const quizData = {
   },
   Q6: {
     question: "Which Indian woman chess player became the youngest-ever World Cup winner in 2025?",
+    imagePath: "assets/q6.png",
     options: [
       { label: "A. Koneru Humpy", target: "Wrong6", correct: false },
       { label: "B. Harika Dronavalli", target: "Wrong6", correct: false },
@@ -71,7 +77,22 @@ const quizData = {
 };
 
 const TOTAL_QUESTIONS = Object.keys(quizData).length;
+let questionImages = {};
 let activeButtons = [];
+
+function preload() {
+  for (const [qKey, qData] of Object.entries(quizData)) {
+    if (qData.imagePath) {
+      questionImages[qKey] = loadImage(
+        qData.imagePath,
+        () => {},
+        () => {
+          questionImages[qKey] = null;
+        }
+      );
+    }
+  }
+}
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -148,7 +169,11 @@ function drawEnhancedBackground() {
 function drawQuestionCard() {
   push();
   let cardW = min(550, width * 0.9);
-  let cardH = max(110, height * 0.18);
+  let hasImage = Boolean(quizData[currentScreen] && questionImages[currentScreen]);
+  let cardH = hasImage
+    ? max(120, min(max(260, height * 0.38), height - 320))
+    : max(110, height * 0.18);
+
   let cardX = width / 2 - cardW / 2;
   let cardY = max(72, height * 0.10);
 
@@ -166,10 +191,30 @@ function drawQuestionCard() {
     textAnimY = lerp(textAnimY, cardY + cardH / 2, 0.1);
     text("Welcome to the Quiz!", width / 2, textAnimY);
   } else if (quizData[currentScreen]) {
-    textSize(width < 500 ? 16 : 20);
+    let img = questionImages[currentScreen];
+    textSize(width < 500 ? 15 : 19);
     textStyle(BOLD);
     textWrap(WORD);
-    text(quizData[currentScreen].question, cardX + 20, cardY + 15, cardW - 40, cardH - 30);
+
+    if (img) {
+      let textBoxH = 68;
+      text(quizData[currentScreen].question, cardX + 18, cardY + 10, cardW - 36, textBoxH);
+
+      let imgAreaY = cardY + textBoxH + 12;
+      let imgAreaH = max(60, cardH - textBoxH - 24);
+      let imgAreaW = cardW - 36;
+      let scaleRatio = min(imgAreaW / img.width, imgAreaH / img.height);
+      let drawW = img.width * scaleRatio;
+      let drawH = img.height * scaleRatio;
+      let drawX = width / 2 - drawW / 2;
+      let drawY = imgAreaY + (imgAreaH - drawH) / 2;
+
+      fill(15, 23, 42, 180);
+      rect(width / 2 - imgAreaW / 2, imgAreaY, imgAreaW, imgAreaH, 10);
+      image(img, drawX, drawY, drawW, drawH);
+    } else {
+      text(quizData[currentScreen].question, cardX + 20, cardY + 15, cardW - 40, cardH - 30);
+    }
   } else if (currentScreen.startsWith("Correct")) {
     fill(74, 222, 128);
     textSize(width < 500 ? 24 : 32);
@@ -235,7 +280,14 @@ function updateScreenButtons() {
   } else if (quizData[currentScreen]) {
     let qKey = currentScreen;
     let opts = quizData[qKey].options;
-    let startY = max(210, height * 0.35);
+    let hasImage = Boolean(questionImages[qKey]);
+    let cardH = hasImage
+      ? max(120, min(max(260, height * 0.38), height - 320))
+      : max(110, height * 0.18);
+    let cardY = max(72, height * 0.10);
+    let startY = hasImage
+      ? max(cardY + cardH + 18, height * 0.52)
+      : max(210, height * 0.35);
 
     opts.forEach((opt, idx) => {
       activeButtons.push(
