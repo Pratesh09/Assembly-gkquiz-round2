@@ -1,62 +1,76 @@
 let currentScreen = "Start";
-let screenAlpha = 0; 
-let textAnimY = -100; 
-let particles = []; 
-let bgOffset = 0; 
+let screenAlpha = 0;
+let textAnimY = -100;
+let particles = [];
+let bgOffset = 0;
 
-// Confetti Timing Variables
-let lastConfettiSpawnTime = 0; // Tracks the 750ms interval
-let endScreenStartTime = 0;    // Tracks the total time spent on the End screen
+let isTransitioning = false;
+let transitionTimer = null;
 
-// 4-OPTION QUIZ DATA
+let lastConfettiSpawnTime = 0;
+let endScreenStartTime = 0;
+
+let score = 0;
+let answeredQuestions = new Set();
+
 const quizData = {
-  "Q1": {
+  Q1: {
     question: "Which company developed the Android operating system?",
     options: [
-      { label: "A. Microsoft", target: "Wrong6" },
-      { label: "B. Apple", target: "Wrong6" },
-      { label: "C. Google", target: "Correct6" },
-      { label: "D. IBM", target: "Wrong6" }
+      { label: "A. Microsoft", target: "Wrong1", correct: false },
+      { label: "B. Apple", target: "Wrong1", correct: false },
+      { label: "C. Google", target: "Correct1", correct: true },
+      { label: "D. IBM", target: "Wrong1", correct: false }
     ]
   },
-  "Q2": {
+  Q2: {
     question: "Who wrote the book Wings of Fire?",
     options: [
-      { label: "A. Dr. A. P. J. Abdul Kalam", target: "Correct7" },
-      { label: "B. R. K. Narayan", target: "Wrong7" },
-      { label: "C. Rabindranath Tagore", target: "Wrong7" },
-      { label: "D. Ruskin Bond", target: "Wrong7" }
+      { label: "A. Dr. A. P. J. Abdul Kalam", target: "Correct2", correct: true },
+      { label: "B. R. K. Narayan", target: "Wrong2", correct: false },
+      { label: "C. Rabindranath Tagore", target: "Wrong2", correct: false },
+      { label: "D. Ruskin Bond", target: "Wrong2", correct: false }
     ]
   },
-  "Q3": {
+  Q3: {
     question: "Where were the ice sports of the Khelo India Winter Games 2026 conducted?",
     options: [
-      { label: "A. Shimla", target: "Wrong8" },
-      { label: "B. Leh", target: "Correct8" },
-      { label: "C. Manali", target: "Wrong8" },
-      { label: "D. Srinagar", target: "Wrong8" }
+      { label: "A. Shimla", target: "Wrong3", correct: false },
+      { label: "B. Leh", target: "Correct3", correct: true },
+      { label: "C. Manali", target: "Wrong3", correct: false },
+      { label: "D. Srinagar", target: "Wrong3", correct: false }
     ]
   },
-  "Q4": {
+  Q4: {
     question: "What is the name of India's human spaceflight programme?",
     options: [
-      { label: "A. Chandrayaan", target: "Wrong9" },
-      { label: "B. Gaganyaan", target: "Correct9" },
-      { label: "C. Aditya-L1", target: "Wrong9" },
-      { label: "SpaDeX", target: "Wrong9" }
+      { label: "A. Chandrayaan", target: "Wrong4", correct: false },
+      { label: "B. Gaganyaan", target: "Correct4", correct: true },
+      { label: "C. Aditya-L1", target: "Wrong4", correct: false },
+      { label: "D. SpaDeX", target: "Wrong4", correct: false }
     ]
   },
-  "Q5": {
+  Q5: {
     question: "Which Indian city hosted the first World Yogasana Championship in 2026?",
     options: [
-      { label: "A. Mumbai", target: "Wrong10" },
-      { label: "B. New Delhi", target: "Wrong10" },
-      { label: "C. Ahmedabad", target: "Correct10" },
-      { label: "D. Bengaluru", target: "Wrong10" }
+      { label: "A. Mumbai", target: "Wrong5", correct: false },
+      { label: "B. New Delhi", target: "Wrong5", correct: false },
+      { label: "C. Ahmedabad", target: "Correct5", correct: true },
+      { label: "D. Bengaluru", target: "Wrong5", correct: false }
+    ]
+  },
+  Q6: {
+    question: "Which Indian woman chess player became the youngest-ever World Cup winner in 2025?",
+    options: [
+      { label: "A. Koneru Humpy", target: "Wrong6", correct: false },
+      { label: "B. Harika Dronavalli", target: "Wrong6", correct: false },
+      { label: "C. Divya Deshmukh", target: "Correct6", correct: true },
+      { label: "D. R. Vaishali", target: "Wrong6", correct: false }
     ]
   }
 };
 
+const TOTAL_QUESTIONS = Object.keys(quizData).length;
 let activeButtons = [];
 
 function setup() {
@@ -82,53 +96,43 @@ function draw() {
     btn.draw();
   }
 
-  // CONFETTI LOGIC ON END SCREEN
   if (currentScreen === "End") {
     let timeOnEndScreen = millis() - endScreenStartTime;
-
-    // Only spawn new confetti bursts if under the 5000ms (5s) limit
-    if (timeOnEndScreen <= 5000) {
-      if (millis() - lastConfettiSpawnTime > 750) { // 750ms spawn delay
-        spawnRandomConfettiBurst();
-        lastConfettiSpawnTime = millis();
-      }
-    }
-
-    // Update & draw remaining active particles (will naturally fall off screen)
-    for (let i = particles.length - 1; i >= 0; i--) {
-      particles[i].update();
-      particles[i].draw();
-      if (particles[i].isOffScreen()) {
-        particles.splice(i, 1);
-      }
+    if (timeOnEndScreen <= 5000 && millis() - lastConfettiSpawnTime > 750) {
+      spawnRandomConfettiBurst();
+      lastConfettiSpawnTime = millis();
     }
   }
 
-  // Fade transition overlay
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].update();
+    particles[i].draw();
+    if (particles[i].isOffScreen()) {
+      particles.splice(i, 1);
+    }
+  }
+
   if (screenAlpha > 0) {
     fill(15, 23, 42, screenAlpha);
     noStroke();
     rect(0, 0, width, height);
-    screenAlpha -= 12;
+    screenAlpha = max(0, screenAlpha - 12);
   }
 }
 
-// Spawns a burst of confetti at a random location on screen
 function spawnRandomConfettiBurst() {
   let burstX = random(width * 0.1, width * 0.9);
   let burstY = random(height * 0.1, height * 0.6);
-
   for (let i = 0; i < 25; i++) {
     particles.push(new ConfettiParticle(burstX, burstY));
   }
 }
 
 function drawEnhancedBackground() {
-  let topColor = color(15, 23, 42);   
-  let botColor = color(30, 41, 59);   
+  let topColor = color(15, 23, 42);
+  let botColor = color(30, 41, 59);
   for (let y = 0; y < height; y++) {
-    let inter = map(y, 0, height, 0, 1);
-    stroke(lerpColor(topColor, botColor, inter));
+    stroke(lerpColor(topColor, botColor, y / height));
     line(0, y, width, y);
   }
 
@@ -137,12 +141,8 @@ function drawEnhancedBackground() {
   let gridSize = 40;
   bgOffset = (bgOffset + 0.3) % gridSize;
 
-  for (let x = 0; x < width; x += gridSize) {
-    line(x, 0, x, height);
-  }
-  for (let y = bgOffset; y < height; y += gridSize) {
-    line(0, y, width, y);
-  }
+  for (let x = 0; x < width; x += gridSize) line(x, 0, x, height);
+  for (let y = bgOffset; y < height; y += gridSize) line(0, y, width, y);
 }
 
 function drawQuestionCard() {
@@ -150,7 +150,7 @@ function drawQuestionCard() {
   let cardW = min(550, width * 0.9);
   let cardH = max(110, height * 0.18);
   let cardX = width / 2 - cardW / 2;
-  let cardY = height * 0.10;
+  let cardY = max(72, height * 0.10);
 
   fill(30, 41, 59, 230);
   stroke(51, 65, 85);
@@ -159,12 +159,11 @@ function drawQuestionCard() {
 
   fill(255);
   noStroke();
-  
+
   if (currentScreen === "Start") {
     textSize(width < 500 ? 22 : 28);
     textStyle(BOLD);
-    let targetY = cardY + cardH / 2;
-    textAnimY = lerp(textAnimY, targetY, 0.1);
+    textAnimY = lerp(textAnimY, cardY + cardH / 2, 0.1);
     text("Welcome to the Quiz!", width / 2, textAnimY);
   } else if (quizData[currentScreen]) {
     textSize(width < 500 ? 16 : 20);
@@ -175,27 +174,27 @@ function drawQuestionCard() {
     fill(74, 222, 128);
     textSize(width < 500 ? 24 : 32);
     textStyle(BOLD);
-    text("Correct Answer! 🎉", width / 2, cardY + cardH / 2);
+    text("Correct Answer!", width / 2, cardY + cardH / 2);
   } else if (currentScreen.startsWith("Wrong")) {
     fill(248, 113, 113);
     textSize(width < 500 ? 24 : 32);
     textStyle(BOLD);
-    text("Incorrect Try Again! ❌", width / 2, cardY + cardH / 2);
+    text("Incorrect Try Again!", width / 2, cardY + cardH / 2);
   } else if (currentScreen === "End") {
     fill(255);
-    textSize(width < 500 ? 24 : 32);
+    textSize(width < 500 ? 22 : 28);
     textStyle(BOLD);
-    text("Quiz Completed! 🏆", width / 2, cardY + cardH / 2);
+    text(`Quiz Completed! Score: ${score} / ${TOTAL_QUESTIONS}`, width / 2, cardY + cardH / 2);
   }
   pop();
 }
 
 function mousePressed() {
+  if (isTransitioning) return;
+
   for (let btn of activeButtons) {
     if (btn.isMouseOver()) {
-      if (btn.id === "button18") {
-        activeButtons = activeButtons.filter(b => b.id !== "button2");
-      }
+      if (btn.onClick) btn.onClick();
       triggerScreenChange(btn.target);
       break;
     }
@@ -203,52 +202,92 @@ function mousePressed() {
 }
 
 function triggerScreenChange(targetScreen) {
+  if (transitionTimer !== null) clearTimeout(transitionTimer);
+
+  isTransitioning = true;
   screenAlpha = 255;
-  setTimeout(() => {
+
+  transitionTimer = setTimeout(() => {
     currentScreen = targetScreen;
     updateScreenButtons();
 
     if (currentScreen === "End") {
       particles = [];
-      endScreenStartTime = millis(); 
+      endScreenStartTime = millis();
       lastConfettiSpawnTime = millis();
-      spawnRandomConfettiBurst();    
+      spawnRandomConfettiBurst();
     }
+
+    isTransitioning = false;
+    transitionTimer = null;
   }, 90);
+}
+
+function resetQuiz() {
+  score = 0;
+  answeredQuestions.clear();
+  particles = [];
+  textAnimY = -100;
 }
 
 function updateScreenButtons() {
   activeButtons = [];
-  let btnW = min(280, width * 0.8);
-  let btnH = 42; // Slightly reduced height to accommodate 4 buttons nicely
+  let btnW = min(360, width * 0.85);
+  let btnH = 44;
 
   if (currentScreen === "Start") {
-    activeButtons.push(new Button("button1", width / 2 - btnW / 2, height * 0.5, btnW, 50, "Start Quiz", "Q6", "#3B82F6"));
-  } 
-  else if (quizData[currentScreen]) {
-    let opts = quizData[currentScreen].options;
-    let startY = height * 0.35; // Moved up slightly to fit 4 options
-    opts.forEach((opt, idx) => {
-      let buttonId = getButtonIdForQuestionOption(currentScreen, idx);
-      activeButtons.push(new Button(buttonId, width / 2 - btnW / 2, startY + (idx * (btnH + 10)), btnW, btnH, opt.label, opt.target, "#6366F1"));
-    });
-  } 
-  else if (currentScreen.startsWith("Wrong")) {
-    let qNum = currentScreen.replace("Wrong", "");
-    let retryButtonId = getRetryButtonId(qNum);
-    activeButtons.push(new Button(retryButtonId, width / 2 - btnW / 2, height * 0.5, btnW, 50, "Try Again", "Q" + qNum, "#F59E0B"));
-  } 
-  else if (currentScreen.startsWith("Correct")) {
-    let qNum = parseInt(currentScreen.replace("Correct", ""));
-    let nextScreen = qNum < 10 ? "Q" + (qNum + 1) : "End";
-    let nextButtonId = getNextButtonId(qNum);
+    activeButtons.push(
+      new Button("start", width / 2 - btnW / 2, height * 0.5, btnW, 50, "Start Quiz", "Q1", "#3B82F6")
+    );
+  } else if (quizData[currentScreen]) {
+    let qKey = currentScreen;
+    let opts = quizData[qKey].options;
+    let startY = max(210, height * 0.35);
 
-    if (currentScreen === "Correct10") {
-      activeButtons.push(new Button("button18", width / 2 - btnW / 2, height * 0.44, btnW, 50, "Finish", "End", "#10B981"));
-      activeButtons.push(new Button("button2", width / 2 - btnW / 2, height * 0.44 + 60, btnW, 50, "Back to Q9", "Q9", "#64748B"));
+    opts.forEach((opt, idx) => {
+      activeButtons.push(
+        new Button(
+          `${qKey}_opt${idx}`,
+          width / 2 - btnW / 2,
+          startY + idx * (btnH + 10),
+          btnW,
+          btnH,
+          opt.label,
+          opt.target,
+          "#6366F1",
+          () => {
+            if (opt.correct && !answeredQuestions.has(qKey)) {
+              score++;
+              answeredQuestions.add(qKey);
+            }
+          }
+        )
+      );
+    });
+  } else if (currentScreen.startsWith("Wrong")) {
+    let qNum = currentScreen.replace("Wrong", "");
+    activeButtons.push(
+      new Button(`retry_${qNum}`, width / 2 - btnW / 2, height * 0.5, btnW, 50, "Try Again", `Q${qNum}`, "#F59E0B")
+    );
+  } else if (currentScreen.startsWith("Correct")) {
+    let qNum = parseInt(currentScreen.replace("Correct", ""), 10);
+
+    if (qNum >= TOTAL_QUESTIONS) {
+      activeButtons.push(
+        new Button("finish", width / 2 - btnW / 2, height * 0.44, btnW, 50, "Finish", "End", "#10B981")
+      );
+      activeButtons.push(
+        new Button("back_prev", width / 2 - btnW / 2, height * 0.44 + 60, btnW, 50, `Back to Q${qNum - 1}`, `Q${qNum - 1}`, "#64748B")
+      );
     } else {
-      activeButtons.push(new Button(nextButtonId, width / 2 - btnW / 2, height * 0.5, btnW, 50, "Next Question", nextScreen, "#10B981"));
+      activeButtons.push(
+        new Button(`next_${qNum}`, width / 2 - btnW / 2, height * 0.5, btnW, 50, "Next Question", `Q${qNum + 1}`, "#10B981")
+      );
     }
+  } else if (currentScreen === "End") {
+    activeButtons.push(
+      new Button("restart", width / 2 - btnW / 2, height * 0.5, btnW, 50, "Play Again", "Start", "#3B82F6", resetQuiz)
+    );
   }
 }
 
@@ -258,35 +297,15 @@ function drawHeader() {
   stroke(51, 65, 85);
   rect(0, 0, width, 60);
   fill(255);
-  textSize(width < 500 ? 15 : 18);
+  noStroke();
+  textSize(width < 500 ? 14 : 18);
   textStyle(BOLD);
-  text("App Lab Quiz (" + currentScreen + ")", width / 2, 30);
+  text(`App Lab Quiz (${currentScreen})  |  Score: ${score}`, width / 2, 30);
   pop();
 }
 
-function getButtonIdForQuestionOption(q, idx) {
-  const mapping = {
-    "Q6": ["button41", "button39", "button40", "button44"],
-    "Q7": ["button43", "button45", "button46", "button50"],
-    "Q8": ["button47", "button48", "button49", "button52"],
-    "Q9": ["button34", "button35", "button36", "button37"],
-    "Q10": ["button3", "button4", "button5", "button6"]
-  };
-  return mapping[q] ? mapping[q][idx] : "btn";
-}
-
-function getRetryButtonId(qNum) {
-  const mapping = { "6": "button59", "7": "button60", "8": "button24", "9": "button42", "10": "button51" };
-  return mapping[qNum] || "btn";
-}
-
-function getNextButtonId(qNum) {
-  const mapping = { 6: "button54", 7: "button55", 8: "button56", 9: "button57" };
-  return mapping[qNum] || "btn";
-}
-
 class Button {
-  constructor(id, x, y, w, h, label, target, col) {
+  constructor(id, x, y, w, h, label, target, col, onClick = null) {
     this.id = id;
     this.x = x;
     this.y = y;
@@ -295,6 +314,7 @@ class Button {
     this.label = label;
     this.target = target;
     this.col = col;
+    this.onClick = onClick;
     this.currentScale = 1.0;
   }
 
@@ -307,7 +327,7 @@ class Button {
     push();
     translate(this.x + this.w / 2, this.y + this.h / 2);
     scale(this.currentScale);
-    translate(-(this.w / 2), -(this.h / 2));
+    translate(-this.w / 2, -this.h / 2);
 
     stroke(255, 255, 255, 80);
     strokeWeight(1.5);
@@ -322,13 +342,18 @@ class Button {
     noStroke();
     textSize(14);
     textStyle(BOLD);
-    text(this.label, this.w / 2, this.h / 2);
+    textWrap(WORD);
+    text(this.label, 12, 0, this.w - 24, this.h);
     pop();
   }
 
   isMouseOver() {
-    return mouseX >= this.x && mouseX <= this.x + this.w &&
-           mouseY >= this.y && mouseY <= this.y + this.h;
+    return (
+      mouseX >= this.x &&
+      mouseX <= this.x + this.w &&
+      mouseY >= this.y &&
+      mouseY <= this.y + this.h
+    );
   }
 }
 
@@ -340,16 +365,16 @@ class ConfettiParticle {
     this.vy = random(-10, -1);
     this.w = random(6, 12);
     this.h = random(4, 8);
-    
-    let palette = [
-      color(244, 63, 94),   
-      color(59, 130, 246),  
-      color(16, 185, 129),  
-      color(245, 158, 11),  
-      color(168, 85, 247)   
+
+    const palette = [
+      color(244, 63, 94),
+      color(59, 130, 246),
+      color(16, 185, 129),
+      color(245, 158, 11),
+      color(168, 85, 247)
     ];
     this.c = random(palette);
-    
+
     this.rotation = random(TWO_PI);
     this.rotationSpeed = random(-0.2, 0.2);
     this.gravity = random(0.2, 0.35);
@@ -368,7 +393,7 @@ class ConfettiParticle {
     rotate(this.rotation);
     fill(this.c);
     noStroke();
-    rect(0, 0, this.w, this.h);
+    rect(-this.w / 2, -this.h / 2, this.w, this.h);
     pop();
   }
 
