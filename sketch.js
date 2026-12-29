@@ -223,13 +223,6 @@ function triggerScreenChange(targetScreen) {
   }, 90);
 }
 
-function resetQuiz() {
-  score = 0;
-  answeredQuestions.clear();
-  particles = [];
-  textAnimY = -100;
-}
-
 function updateScreenButtons() {
   activeButtons = [];
   let btnW = min(360, width * 0.85);
@@ -274,20 +267,13 @@ function updateScreenButtons() {
 
     if (qNum >= TOTAL_QUESTIONS) {
       activeButtons.push(
-        new Button("finish", width / 2 - btnW / 2, height * 0.44, btnW, 50, "Finish", "End", "#10B981")
-      );
-      activeButtons.push(
-        new Button("back_prev", width / 2 - btnW / 2, height * 0.44 + 60, btnW, 50, `Back to Q${qNum - 1}`, `Q${qNum - 1}`, "#64748B")
+        new Button("finish", width / 2 - btnW / 2, height * 0.5, btnW, 50, "Finish", "End", "#10B981")
       );
     } else {
       activeButtons.push(
         new Button(`next_${qNum}`, width / 2 - btnW / 2, height * 0.5, btnW, 50, "Next Question", `Q${qNum + 1}`, "#10B981")
       );
     }
-  } else if (currentScreen === "End") {
-    activeButtons.push(
-      new Button("restart", width / 2 - btnW / 2, height * 0.5, btnW, 50, "Play Again", "Start", "#3B82F6", resetQuiz)
-    );
   }
 }
 
