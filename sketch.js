@@ -16,7 +16,7 @@ let answeredQuestions = new Set();
 const quizData = {
   Q1: {
     question: "Which company developed the Android operating system?",
-    imagePath: "assets/q1.png",
+    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210317.png",
     options: [
       { label: "A. Microsoft", target: "Wrong1", correct: false },
       { label: "B. Apple", target: "Wrong1", correct: false },
@@ -26,7 +26,7 @@ const quizData = {
   },
   Q2: {
     question: "Who wrote the book Wings of Fire?",
-    imagePath: "assets/q2.png",
+    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210334.png",
     options: [
       { label: "A. Dr. A. P. J. Abdul Kalam", target: "Correct2", correct: true },
       { label: "B. R. K. Narayan", target: "Wrong2", correct: false },
@@ -36,7 +36,7 @@ const quizData = {
   },
   Q3: {
     question: "Where were the ice sports of the Khelo India Winter Games 2026 conducted?",
-    imagePath: "assets/q3.png",
+    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210349.png",
     options: [
       { label: "A. Shimla", target: "Wrong3", correct: false },
       { label: "B. Leh", target: "Correct3", correct: true },
@@ -46,7 +46,7 @@ const quizData = {
   },
   Q4: {
     question: "What is the name of India's human spaceflight programme?",
-    imagePath: "assets/q4.png",
+    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210402.png",
     options: [
       { label: "A. Chandrayaan", target: "Wrong4", correct: false },
       { label: "B. Gaganyaan", target: "Correct4", correct: true },
@@ -56,7 +56,7 @@ const quizData = {
   },
   Q5: {
     question: "Which Indian city hosted the first World Yogasana Championship in 2026?",
-    imagePath: "assets/q5.png",
+    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210414.png",
     options: [
       { label: "A. Mumbai", target: "Wrong5", correct: false },
       { label: "B. New Delhi", target: "Wrong5", correct: false },
@@ -66,7 +66,7 @@ const quizData = {
   },
   Q6: {
     question: "Which Indian woman chess player became the youngest-ever World Cup winner in 2025?",
-    imagePath: "assets/q6.png",
+    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210439.png",
     options: [
       { label: "A. Koneru Humpy", target: "Wrong6", correct: false },
       { label: "B. Harika Dronavalli", target: "Wrong6", correct: false },
