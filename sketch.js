@@ -16,7 +16,7 @@ let answeredQuestions = new Set();
 const quizData = {
   Q1: {
     question: "Which company developed the Android operating system?",
-    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210317.png",
+    imagePath: "assets/Q1.png",
     options: [
       { label: "A. Microsoft", target: "Wrong1", correct: false },
       { label: "B. Apple", target: "Wrong1", correct: false },
@@ -26,7 +26,7 @@ const quizData = {
   },
   Q2: {
     question: "Who wrote the book Wings of Fire?",
-    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210334.png",
+    imagePath: "assets/Q2.png",
     options: [
       { label: "A. Dr. A. P. J. Abdul Kalam", target: "Correct2", correct: true },
       { label: "B. R. K. Narayan", target: "Wrong2", correct: false },
@@ -36,7 +36,7 @@ const quizData = {
   },
   Q3: {
     question: "Where were the ice sports of the Khelo India Winter Games 2026 conducted?",
-    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210349.png",
+    imagePath: "assets/Q3.png",
     options: [
       { label: "A. Shimla", target: "Wrong3", correct: false },
       { label: "B. Leh", target: "Correct3", correct: true },
@@ -46,7 +46,7 @@ const quizData = {
   },
   Q4: {
     question: "What is the name of India's human spaceflight programme?",
-    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210402.png",
+    imagePath: "assets/Q4.png",
     options: [
       { label: "A. Chandrayaan", target: "Wrong4", correct: false },
       { label: "B. Gaganyaan", target: "Correct4", correct: true },
@@ -56,7 +56,7 @@ const quizData = {
   },
   Q5: {
     question: "Which Indian city hosted the first World Yogasana Championship in 2026?",
-    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210414.png",
+    imagePath: "assets/Q5.png",
     options: [
       { label: "A. Mumbai", target: "Wrong5", correct: false },
       { label: "B. New Delhi", target: "Wrong5", correct: false },
@@ -66,7 +66,7 @@ const quizData = {
   },
   Q6: {
     question: "Which Indian woman chess player became the youngest-ever World Cup winner in 2025?",
-    imagePath: "C:\\Users\\Lenovo\\Pictures\\Screenshots\\Screenshot 2026-12-29 210439.png",
+    imagePath: "assets/Q6.png",
     options: [
       { label: "A. Koneru Humpy", target: "Wrong6", correct: false },
       { label: "B. Harika Dronavalli", target: "Wrong6", correct: false },
@@ -78,6 +78,7 @@ const quizData = {
 
 const TOTAL_QUESTIONS = Object.keys(quizData).length;
 let questionImages = {};
+let imageErrors = {};
 let activeButtons = [];
 
 function preload() {
@@ -85,9 +86,12 @@ function preload() {
     if (qData.imagePath) {
       questionImages[qKey] = loadImage(
         qData.imagePath,
-        () => {},
+        () => {
+          imageErrors[qKey] = false;
+        },
         () => {
           questionImages[qKey] = null;
+          imageErrors[qKey] = true;
         }
       );
     }
@@ -166,16 +170,25 @@ function drawEnhancedBackground() {
   for (let y = bgOffset; y < height; y += gridSize) line(0, y, width, y);
 }
 
+function hasUsableImage(qKey) {
+  let img = questionImages[qKey];
+  return Boolean(img && img.width > 0 && img.height > 0 && !imageErrors[qKey]);
+}
+
+function getCardMetrics() {
+  let cardW = min(580, width * 0.9);
+  let hasImage = Boolean(quizData[currentScreen] && hasUsableImage(currentScreen));
+  let cardH = hasImage
+    ? max(240, min(height * 0.42, height - 300))
+    : max(110, height * 0.18);
+  let cardX = width / 2 - cardW / 2;
+  let cardY = max(72, height * 0.09);
+  return { cardX, cardY, cardW, cardH, hasImage };
+}
+
 function drawQuestionCard() {
   push();
-  let cardW = min(550, width * 0.9);
-  let hasImage = Boolean(quizData[currentScreen] && questionImages[currentScreen]);
-  let cardH = hasImage
-    ? max(120, min(max(260, height * 0.38), height - 320))
-    : max(110, height * 0.18);
-
-  let cardX = width / 2 - cardW / 2;
-  let cardY = max(72, height * 0.10);
+  let { cardX, cardY, cardW, cardH, hasImage } = getCardMetrics();
 
   fill(30, 41, 59, 230);
   stroke(51, 65, 85);
@@ -191,17 +204,18 @@ function drawQuestionCard() {
     textAnimY = lerp(textAnimY, cardY + cardH / 2, 0.1);
     text("Welcome to the Quiz!", width / 2, textAnimY);
   } else if (quizData[currentScreen]) {
-    let img = questionImages[currentScreen];
+    let qData = quizData[currentScreen];
     textSize(width < 500 ? 15 : 19);
     textStyle(BOLD);
     textWrap(WORD);
 
-    if (img) {
-      let textBoxH = 68;
-      text(quizData[currentScreen].question, cardX + 18, cardY + 10, cardW - 36, textBoxH);
+    if (hasImage) {
+      let img = questionImages[currentScreen];
+      let textBoxH = 62;
+      text(qData.question, cardX + 18, cardY + 10, cardW - 36, textBoxH);
 
-      let imgAreaY = cardY + textBoxH + 12;
-      let imgAreaH = max(60, cardH - textBoxH - 24);
+      let imgAreaY = cardY + textBoxH + 10;
+      let imgAreaH = max(70, cardH - textBoxH - 22);
       let imgAreaW = cardW - 36;
       let scaleRatio = min(imgAreaW / img.width, imgAreaH / img.height);
       let drawW = img.width * scaleRatio;
@@ -213,7 +227,12 @@ function drawQuestionCard() {
       rect(width / 2 - imgAreaW / 2, imgAreaY, imgAreaW, imgAreaH, 10);
       image(img, drawX, drawY, drawW, drawH);
     } else {
-      text(quizData[currentScreen].question, cardX + 20, cardY + 15, cardW - 40, cardH - 30);
+      text(qData.question, cardX + 20, cardY + 14, cardW - 40, cardH - 46);
+      if (imageErrors[currentScreen]) {
+        fill(248, 113, 113);
+        textSize(12);
+        text(`Missing image: ${qData.imagePath}`, width / 2, cardY + cardH - 18);
+      }
     }
   } else if (currentScreen.startsWith("Correct")) {
     fill(74, 222, 128);
@@ -280,13 +299,9 @@ function updateScreenButtons() {
   } else if (quizData[currentScreen]) {
     let qKey = currentScreen;
     let opts = quizData[qKey].options;
-    let hasImage = Boolean(questionImages[qKey]);
-    let cardH = hasImage
-      ? max(120, min(max(260, height * 0.38), height - 320))
-      : max(110, height * 0.18);
-    let cardY = max(72, height * 0.10);
+    let { cardY, cardH, hasImage } = getCardMetrics();
     let startY = hasImage
-      ? max(cardY + cardH + 18, height * 0.52)
+      ? min(cardY + cardH + 18, height - (opts.length * (btnH + 10) + 16))
       : max(210, height * 0.35);
 
     opts.forEach((opt, idx) => {
