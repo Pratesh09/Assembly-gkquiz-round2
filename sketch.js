@@ -16,7 +16,9 @@ let answeredQuestions = new Set();
 const quizData = {
   Q1: {
     question: "Which company developed the Android operating system?",
-    imagePath: "q1.png",
+    imagePath: "assets/Q1.png",
+    sourceName: "Sempre Update",
+    sourceUrl: "https://sempreupdate.com.br/wp-content/uploads/2024/09/qFEgnZsf-google-corrige-vulnerabilidade-de-seguranca-no-android-1536x864.webp",
     options: [
       { label: "A. Microsoft", target: "Wrong1", correct: false },
       { label: "B. Apple", target: "Wrong1", correct: false },
@@ -26,7 +28,9 @@ const quizData = {
   },
   Q2: {
     question: "Who wrote the book Wings of Fire?",
-    imagePath: "q2.png",
+    imagePath: "assets/Q2.png",
+    sourceName: "MyStore",
+    sourceUrl: "https://www.mystore.in/s/62ea2c599d1398fa16dbae0a/g/8f263c10de2348519a5f8a84e812c092/wings-of-fire-sdl550409026-1-610be-420x420.jpeg",
     options: [
       { label: "A. Dr. A. P. J. Abdul Kalam", target: "Correct2", correct: true },
       { label: "B. R. K. Narayan", target: "Wrong2", correct: false },
@@ -36,7 +40,9 @@ const quizData = {
   },
   Q3: {
     question: "Where were the ice sports of the Khelo India Winter Games 2026 conducted?",
-    imagePath: "q3.png",
+    imagePath: "assets/Q3.png",
+    sourceName: "Indus Dispatch",
+    sourceUrl: "https://indusdispatch.in/media/m_e810c7e8d55bda3e45382e4c/w960.webp",
     options: [
       { label: "A. Shimla", target: "Wrong3", correct: false },
       { label: "B. Leh", target: "Correct3", correct: true },
@@ -46,7 +52,9 @@ const quizData = {
   },
   Q4: {
     question: "What is the name of India's human spaceflight programme?",
-    imagePath: "q4.png",
+    imagePath: "assets/Q4.png",
+    sourceName: "OpenAI Static RSC",
+    sourceUrl: "https://images.openai.com/static-rsc-4/yJ_rNpKS2dFe-1bFmYeprzeLhvSWsKuY6E2Wi3nmlNum1IsaDerDTwDxIwDR0hsBh7-y0s3mg8DMLRupKvCIFz0obb9k1QM9KuXCjJdVO9Z7qvtVza2KyIGdvkSWyaXnFYthK8fctuQo-TfwQuAqqA7xo1nHcnntctDD_UZggc1b_w8tUo00GKdpInaFnUPk?purpose=fullsize",
     options: [
       { label: "A. Chandrayaan", target: "Wrong4", correct: false },
       { label: "B. Gaganyaan", target: "Correct4", correct: true },
@@ -56,7 +64,9 @@ const quizData = {
   },
   Q5: {
     question: "Which Indian city hosted the first World Yogasana Championship in 2026?",
-    imagePath: "q5.png",
+    imagePath: "assets/Q5.png",
+    sourceName: "OpenAI Static RSC",
+    sourceUrl: "https://images.openai.com/static-rsc-4/h5VeLMx-0vgSg2YkbPoKCl09W-t4gtP5JyQkGazcSWkp-4r7u8lUgpnYHMoqWpdT9EhOuKS-HdZ3vybmY_eG0Zb8FsabDHhnqVewrlzY_BfTCjujP-gJf-Pd0GYrgZlaawltT9EJ_ll6HthAMianJYDzq38xvfi0CCl0VgLk_qMFk5lUR7xZJN2-0Dd3GuLW?purpose=fullsize",
     options: [
       { label: "A. Mumbai", target: "Wrong5", correct: false },
       { label: "B. New Delhi", target: "Wrong5", correct: false },
@@ -66,7 +76,9 @@ const quizData = {
   },
   Q6: {
     question: "Which Indian woman chess player became the youngest-ever World Cup winner in 2025?",
-    imagePath: "q6.png",
+    imagePath: "assets/Q6.png",
+    sourceName: "OpenAI Static RSC",
+    sourceUrl: "https://images.openai.com/static-rsc-4/sA_0dPivaZpoRNc3ngbpZgH8OpiblcCVJp9eMs6Cq5ZCvAUPNxW5NybdXj28wHUNCY_GfRZAKJsqnBd45J-2V1k4tOQeHfNegXv_Xtd85MzD6qCYf3KJ0gr6XcjExHX3qMKhy4yidKPNFLp15iG35Kx5GlDUGJS7YeAEsx8bDYElNYlIbj4hbVBgwn0DS7LA?purpose=fullsize",
     options: [
       { label: "A. Koneru Humpy", target: "Wrong6", correct: false },
       { label: "B. Harika Dronavalli", target: "Wrong6", correct: false },
@@ -80,6 +92,7 @@ const TOTAL_QUESTIONS = Object.keys(quizData).length;
 let questionImages = {};
 let imageErrors = {};
 let activeButtons = [];
+let sourceLinkRect = null;
 
 function preload() {
   for (const [qKey, qData] of Object.entries(quizData)) {
@@ -187,6 +200,7 @@ function getCardMetrics() {
 }
 
 function drawQuestionCard() {
+  sourceLinkRect = null;
   push();
   let { cardX, cardY, cardW, cardH, hasImage } = getCardMetrics();
 
@@ -215,7 +229,7 @@ function drawQuestionCard() {
       text(qData.question, cardX + 18, cardY + 10, cardW - 36, textBoxH);
 
       let imgAreaY = cardY + textBoxH + 10;
-      let imgAreaH = max(70, cardH - textBoxH - 22);
+      let imgAreaH = max(70, cardH - textBoxH - 42);
       let imgAreaW = cardW - 36;
       let scaleRatio = min(imgAreaW / img.width, imgAreaH / img.height);
       let drawW = img.width * scaleRatio;
@@ -227,12 +241,33 @@ function drawQuestionCard() {
       rect(width / 2 - imgAreaW / 2, imgAreaY, imgAreaW, imgAreaH, 10);
       image(img, drawX, drawY, drawW, drawH);
     } else {
-      text(qData.question, cardX + 20, cardY + 14, cardW - 40, cardH - 46);
+      text(qData.question, cardX + 20, cardY + 14, cardW - 40, cardH - 56);
       if (imageErrors[currentScreen]) {
         fill(248, 113, 113);
         textSize(12);
-        text(`Missing image: ${qData.imagePath}`, width / 2, cardY + cardH - 18);
+        text(`Missing image: ${qData.imagePath}`, width / 2, cardY + cardH - 34);
       }
+    }
+
+    if (qData.sourceUrl) {
+      let label = `Source: ${qData.sourceName || "Link"} ↗`;
+      let linkW = min(cardW - 36, 230);
+      let linkH = 22;
+      let linkX = width / 2 - linkW / 2;
+      let linkY = cardY + cardH - 28;
+      sourceLinkRect = { x: linkX, y: linkY, w: linkW, h: linkH, url: qData.sourceUrl };
+
+      let hovered = isPointInRect(mouseX, mouseY, sourceLinkRect);
+      fill(hovered ? color(56, 189, 248, 55) : color(15, 23, 42, 140));
+      stroke(hovered ? color(125, 211, 252) : color(71, 85, 105));
+      strokeWeight(1);
+      rect(linkX, linkY, linkW, linkH, 6);
+
+      fill(hovered ? color(186, 230, 253) : color(125, 211, 252));
+      noStroke();
+      textSize(11);
+      textStyle(NORMAL);
+      text(label, width / 2, linkY + linkH / 2);
     }
   } else if (currentScreen.startsWith("Correct")) {
     fill(74, 222, 128);
@@ -253,8 +288,23 @@ function drawQuestionCard() {
   pop();
 }
 
+function isPointInRect(px, py, rectObj) {
+  return (
+    rectObj &&
+    px >= rectObj.x &&
+    px <= rectObj.x + rectObj.w &&
+    py >= rectObj.y &&
+    py <= rectObj.y + rectObj.h
+  );
+}
+
 function mousePressed() {
   if (isTransitioning) return;
+
+  if (sourceLinkRect && isPointInRect(mouseX, mouseY, sourceLinkRect)) {
+    window.open(sourceLinkRect.url, "_blank", "noopener,noreferrer");
+    return;
+  }
 
   for (let btn of activeButtons) {
     if (btn.isMouseOver()) {
